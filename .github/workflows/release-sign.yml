@@ -96,8 +96,16 @@ jobs:
       - name: Build NSIS Setup Installer
         shell: pwsh
         run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            if (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe") {
+              $env:PATH += ";C:\Program Files (x86)\NSIS"
+            } else {
+              choco install nsis -y --no-progress
+              $env:PATH += ";C:\Program Files (x86)\NSIS"
+            }
+          }
           New-Item -ItemType Directory -Force -Path "dist" | Out-Null
-          & "C:\Program Files (x86)\NSIS\makensis.exe" src\UniversalVideoDownloader\installer_lite.nsi
+          makensis src\UniversalVideoDownloader\installer_lite.nsi
 
       - name: Upload Unsigned Setup Installer
         id: upload-setup
