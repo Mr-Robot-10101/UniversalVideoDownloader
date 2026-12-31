@@ -11,6 +11,7 @@ permissions:
 jobs:
   build-app:
     name: Build App Binary
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.SIGNPATH_ENABLED == 'true' }}
     runs-on: windows-latest
     outputs:
       artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
