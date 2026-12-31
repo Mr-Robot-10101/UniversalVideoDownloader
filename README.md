@@ -38,6 +38,11 @@ makensis src\UniversalVideoDownloader\installer_lite.nsi
 
 This software is provided under the MIT License for personal, educational, Creative Commons, and user-authorized media archiving. Users are responsible for complying with the terms of service and copyright laws applicable to the websites they access.
 
+## Team & Code Signing Policy
+
+- **Author & Maintainer**: [Mr-Robot-10101](https://github.com/Mr-Robot-10101) (Build, Commit, Review & Release)
+- **Code Signing**: Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
 ## License
 
 [MIT](LICENSE)
