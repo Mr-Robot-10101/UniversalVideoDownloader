@@ -1,0 +1,139 @@
+name: Release & SignPath Code Signing
+
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-app:
+    name: Build App Binary
+    runs-on: windows-latest
+    outputs:
+      artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Release (x64)
+        run: dotnet build src\UniversalVideoDownloader\YouTubeShortsDownloader.csproj -c Release
+
+      - name: Run Unit Tests
+        run: dotnet run --project tests\UniversalVideoDownloader.Tests\YouTubeShortsDownloader.Tests.csproj -c Release
+
+      - name: Upload Unsigned App Binary
+        id: upload-app
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-app-exe
+          path: src\UniversalVideoDownloader\bin\Release\net48\YouTubeShortsDownloader.exe
+          if-no-files-found: error
+
+  sign-app:
+    name: Sign App Binary via SignPath
+    needs: build-app
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Submit App Signing Request
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'universal-video-downloader' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ needs.build-app.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ./signed-app
+
+      - name: Upload Signed App Binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-app-exe
+          path: ./signed-app/YouTubeShortsDownloader.exe
+          if-no-files-found: error
+
+  build-setup:
+    name: Package NSIS Setup with Signed App
+    needs: sign-app
+    runs-on: windows-latest
+    outputs:
+      artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Release Output
+        run: dotnet build src\UniversalVideoDownloader\YouTubeShortsDownloader.csproj -c Release
+
+      - name: Download Signed App Binary
+        uses: actions/download-artifact@v4
+        with:
+          name: signed-app-exe
+          path: src\UniversalVideoDownloader\bin\Release\net48
+
+      - name: Download Official yt-dlp.exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "src\UniversalVideoDownloader\tools" | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "src\UniversalVideoDownloader\tools\yt-dlp.exe" -UseBasicParsing
+
+      - name: Build NSIS Setup Installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          & "C:\Program Files (x86)\NSIS\makensis.exe" src\UniversalVideoDownloader\installer_lite.nsi
+
+      - name: Upload Unsigned Setup Installer
+        id: upload-setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-setup-exe
+          path: dist\YouTubeShortsDownloader_Setup.exe
+          if-no-files-found: error
+
+  sign-setup:
+    name: Sign Setup Installer via SignPath
+    needs: build-setup
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Submit Setup Signing Request
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'universal-video-downloader' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ needs.build-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ./signed-setup
+
+      - name: Upload Final Signed Setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-setup-exe
+          path: ./signed-setup/YouTubeShortsDownloader_Setup.exe
+          if-no-files-found: error
+
+      - name: Attach Signed Setup to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: gh release upload "$TAG_NAME" ./signed-setup/YouTubeShortsDownloader_Setup.exe --clobber

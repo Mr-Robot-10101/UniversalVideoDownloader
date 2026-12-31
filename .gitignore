@@ -1,0 +1,22 @@
+# Build outputs
+bin/
+obj/
+dist/
+out/
+*.user
+*.suo
+*.pdb
+
+# Downloaded third-party tools & binaries
+**/tools/*.exe
+*.exe
+*.msi
+*.msix
+*.zip
+
+# IDE & OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,574 @@
+<Window x:Class="YouTubeShortsDownloader.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="YouTube Shorts Downloader"
+        Width="900" Height="620"
+        MinWidth="740" MinHeight="530"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource FgBrush}"
+        FontFamily="Segoe UI, Nirmala UI"
+        Icon="Assets/app_icon.ico"
+        Activated="Window_Activated"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+
+    <DockPanel Margin="18,14" LastChildFill="True">
+        <!-- 1. TOP HEADER -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Brand Logo -->
+            <Border Grid.Column="0" Width="36" Height="36" CornerRadius="9"
+                    Background="{DynamicResource PrimaryBrush}" Margin="0,0,12,0"
+                    VerticalAlignment="Center">
+                <Path Fill="White" Stretch="Uniform" Width="14" Height="14"
+                      Data="M 0,0 L 10,6 L 0,12 Z"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0,0,0"/>
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Name="HeaderTitleText" Text="YouTube Shorts Downloader" FontSize="19" FontWeight="Bold"
+                           Foreground="{DynamicResource FgBrush}"/>
+                <TextBlock x:Name="HeaderSubtitleText"
+                           Text="4K / 1080p MP4 &amp; MP3 downloads with auto-clipboard detection"
+                           FontSize="12" Foreground="{DynamicResource FgMutedBrush}" Margin="0,1,0,0"/>
+            </StackPanel>
+
+            <!-- Header Quick Toggles: Alerts, Language (EN/සිංහල), Theme (Dark/Light) -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="NotifyToggleButton" Style="{StaticResource ModernButton}"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                        Padding="10,6" Margin="0,0,6,0" FontSize="11.5"
+                        Click="NotifyToggleButton_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path x:Name="NotifyIconPath" Stroke="{DynamicResource FgSecondaryBrush}" StrokeThickness="1.5"
+                              Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"
+                              Data="M 7,1 A 4,4 0 0 1 11,5 V 9 L 13,11 H 1 L 3,9 V 5 A 4,4 0 0 1 7,1 M 5.5,12.5 A 1.5,1.5 0 0 0 8.5,12.5"/>
+                        <TextBlock x:Name="NotifyToggleText" Text="Alerts ON" Foreground="{DynamicResource FgSecondaryBrush}"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="LanguageToggleButton" Style="{StaticResource ModernButton}"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                        Padding="10,6" Margin="0,0,6,0" FontSize="11.5"
+                        Click="LanguageToggleButton_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Stroke="{DynamicResource AccentBadgeTextBrush}" StrokeThickness="1.4"
+                              Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"
+                              Data="M 7,1 A 6,6 0 1 0 7,13 A 6,6 0 1 0 7,1 M 1,7 H 13 M 7,1 C 9,3 9,11 7,13 C 5,11 5,3 7,1"/>
+                        <TextBlock x:Name="LanguageToggleText" Text="සිංහල" Foreground="{DynamicResource FgBrush}"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="ThemeToggleButton" Style="{StaticResource ModernButton}"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                        Padding="10,6" FontSize="11.5"
+                        Click="ThemeToggleButton_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path x:Name="ThemeIconPath" Stroke="{DynamicResource FgSecondaryBrush}" StrokeThickness="1.5"
+                              Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"
+                              Data="M 11,8 A 5,5 0 1 1 6,3 A 4,4 0 0 0 11,8 Z"/>
+                        <TextBlock x:Name="ThemeToggleText" Text="Dark" Foreground="{DynamicResource FgBrush}"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- 2. URL INPUT CARD -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                CornerRadius="12" Padding="14,10" Margin="0,0,0,10">
+            <StackPanel>
+                <Grid Margin="0,0,0,6">
+                    <TextBlock x:Name="UrlSectionLabel" Text="YOUTUBE URL" FontSize="10.5" FontWeight="Bold"
+                               Foreground="{DynamicResource FgMutedBrush}" HorizontalAlignment="Left"/>
+                    <TextBlock x:Name="UrlHintText"
+                               Text="Auto-clipboard ON • Click window after copying a link"
+                               FontSize="11" Foreground="{DynamicResource FgMutedBrush}"
+                               HorizontalAlignment="Right"/>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="UrlWell" Grid.Column="0" Background="{DynamicResource InputBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="8" Margin="0,0,8,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0" Margin="10,0,4,0">
+                                <TextBlock x:Name="UrlPlaceholder"
+                                           Text="Paste YouTube Shorts or Video link (https://youtube.com/shorts/...)"
+                                           Foreground="{DynamicResource FgMutedBrush}" FontSize="13"
+                                           VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                <TextBox x:Name="UrlTextBox" Background="Transparent" BorderThickness="0"
+                                         Foreground="{DynamicResource FgBrush}" CaretBrush="{DynamicResource FgBrush}"
+                                         FontSize="13" Padding="0,8" VerticalContentAlignment="Center"
+                                         TextChanged="UrlTextBox_TextChanged"
+                                         GotFocus="UrlTextBox_GotFocus"
+                                         LostFocus="UrlTextBox_LostFocus"
+                                         KeyDown="UrlTextBox_KeyDown"/>
+                            </Grid>
+
+                            <Button x:Name="ClearUrlButton" Grid.Column="1" Content="Clear"
+                                    Visibility="Collapsed" Click="ClearUrlButton_Click"
+                                    Style="{StaticResource ModernButton}"
+                                    Background="Transparent" Foreground="{DynamicResource FgMutedBrush}"
+                                    FontSize="11" Padding="8,4" Margin="0,0,4,0"/>
+                        </Grid>
+                    </Border>
+
+                    <Button x:Name="PasteButton" Grid.Column="1" Style="{StaticResource ModernButton}"
+                            Background="{DynamicResource ElevatedBrush}" Margin="0,0,8,0"
+                            Click="PasteButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Stroke="{DynamicResource FgBrush}" StrokeThickness="1.5" Width="13" Height="13"
+                                  Stretch="Uniform" Margin="0,0,6,0"
+                                  Data="M 4,2 H 10 V 4 H 4 Z M 2,4 H 12 V 14 H 2 Z"/>
+                            <TextBlock x:Name="PasteButtonText" Text="Paste" Foreground="{DynamicResource FgBrush}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="FetchButton" Grid.Column="2" Style="{StaticResource ModernButton}"
+                            Background="{DynamicResource AccentBrush}" Foreground="White" Margin="0,0,8,0"
+                            Click="FetchButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Stroke="White" StrokeThickness="1.8" Width="13" Height="13"
+                                  Stretch="Uniform" Margin="0,0,6,0"
+                                  Data="M 6,1 A 5,5 0 1 1 5.99,1 M 9.5,9.5 L 13,13"/>
+                            <TextBlock x:Name="FetchButtonText" Text="Get Resolutions" Foreground="White"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="WebDetectButton" Grid.Column="3" Style="{StaticResource ModernButton}"
+                            Background="{DynamicResource ElevatedBrush}"
+                            BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
+                            ToolTip="Open built-in browser to capture video from any streaming site"
+                            Click="WebDetectButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Stroke="{DynamicResource AccentBadgeTextBrush}" StrokeThickness="1.5" Width="13" Height="13"
+                                  Stretch="Uniform" Margin="0,0,6,0"
+                                  Data="M 7,1 A 6,6 0 1 0 7,13 A 6,6 0 1 0 7,1 M 1,7 H 13 M 7,1 C 9,3 9,11 7,13 C 5,11 5,3 7,1"/>
+                            <TextBlock x:Name="WebDetectButtonText" Text="Web Detect" Foreground="{DynamicResource FgBrush}"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 3. BOTTOM DOCK -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                CornerRadius="12" Padding="14,12" Margin="0,10,0,0">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="SaveToLabel" Grid.Column="0" Text="SAVE TO" FontSize="10.5" FontWeight="Bold"
+                               Foreground="{DynamicResource FgMutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                    <Border Grid.Column="1" Background="{DynamicResource InputBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="7" Margin="0,0,8,0">
+                        <TextBox x:Name="FolderTextBox" Background="Transparent" BorderThickness="0"
+                                 Foreground="{DynamicResource FgSecondaryBrush}" CaretBrush="{DynamicResource FgBrush}"
+                                 FontSize="12" Padding="10,6" VerticalContentAlignment="Center"/>
+                    </Border>
+
+                    <Button x:Name="BrowseButton" Grid.Column="2" Content="Browse..." Style="{StaticResource ModernButton}"
+                            Background="{DynamicResource ElevatedBrush}" Foreground="{DynamicResource FgBrush}"
+                            FontSize="12" Padding="12,6" Margin="0,0,6,0" Click="BrowseButton_Click"/>
+
+                    <Button x:Name="OpenFolderButton" Grid.Column="3" Content="Open Folder" Style="{StaticResource ModernButton}"
+                            Background="{DynamicResource ElevatedBrush}" Foreground="{DynamicResource FgSecondaryBrush}"
+                            FontSize="12" Padding="12,6" Click="OpenFolderButton_Click"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- macOS-style Pill Progress Bar -->
+                    <Border Grid.Column="0" Height="8" Background="{DynamicResource MacTrackBrush}"
+                            CornerRadius="4" Margin="0,0,12,0" VerticalAlignment="Center" ClipToBounds="True">
+                        <Grid x:Name="ProgressTrack" ClipToBounds="True">
+                            <!-- Indeterminate macOS sliding capsule -->
+                            <Border x:Name="IndeterminateBar" Visibility="Collapsed"
+                                    Width="150" Height="8" CornerRadius="4" HorizontalAlignment="Left">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#000A84FF" Offset="0"/>
+                                        <GradientStop Color="#FF0A84FF" Offset="0.32"/>
+                                        <GradientStop Color="#FF5AC8FA" Offset="0.68"/>
+                                        <GradientStop Color="#005AC8FA" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.RenderTransform>
+                                    <TranslateTransform x:Name="IndeterminateTransform" X="-150"/>
+                                </Border.RenderTransform>
+                            </Border>
+
+                            <!-- Determinate smooth macOS fill with Aqua gloss & shimmer -->
+                            <Border x:Name="ProgressFill" HorizontalAlignment="Left" Width="0" Height="8"
+                                    CornerRadius="4" ClipToBounds="True">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#FF2D55" Offset="0"/>
+                                        <GradientStop Color="#FF6482" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid>
+                                    <Border VerticalAlignment="Top" Height="3.5" CornerRadius="3,3,0,0"
+                                            Background="#38FFFFFF"/>
+                                    <Border x:Name="ProgressShimmer" Width="72" HorizontalAlignment="Left" Opacity="0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#00FFFFFF" Offset="0"/>
+                                                <GradientStop Color="#66FFFFFF" Offset="0.5"/>
+                                                <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.RenderTransform>
+                                            <TranslateTransform x:Name="ShimmerTransform" X="-72"/>
+                                        </Border.RenderTransform>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock x:Name="PercentText" Grid.Column="1" Text="0%"
+                               FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                               Foreground="{DynamicResource FgBrush}" MinWidth="42" TextAlignment="Right"/>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{DynamicResource FgMutedBrush}"
+                                 Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="StatusText" Text="Ready — copy a YouTube Shorts link and click here."
+                                   FontSize="12" Foreground="{DynamicResource FgSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Button x:Name="PlayVideoButton" Grid.Column="1" Content="Play Video"
+                            Visibility="Collapsed" Click="PlayVideoButton_Click"
+                            Style="{StaticResource ModernButton}"
+                            Background="{DynamicResource SuccessBrush}" Foreground="{DynamicResource PlayBtnFgBrush}"
+                            FontSize="12" Padding="14,8" Margin="8,0,0,0"/>
+
+                    <Button x:Name="DownloadButton" Grid.Column="2" Style="{StaticResource ModernButton}"
+                            Background="{DynamicResource PrimaryBrush}" Foreground="White" IsEnabled="False"
+                            Padding="18,8" Margin="10,0,0,0" Click="DownloadButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Stroke="White" StrokeThickness="1.8" Width="13" Height="13"
+                                  Stretch="Uniform" Margin="0,0,7,0"
+                                  Data="M 7,1 V 10 M 3,6.5 L 7,10.5 L 11,6.5 M 2,13 H 12"/>
+                            <TextBlock x:Name="DownloadButtonText" Text="Download Selected" Foreground="White"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="CancelButton" Grid.Column="3" Content="Cancel"
+                            Style="{StaticResource ModernButton}"
+                            Background="{DynamicResource ElevatedBrush}" Foreground="{DynamicResource FgSecondaryBrush}"
+                            IsEnabled="False" Padding="14,8" Margin="8,0,0,0" Click="CancelButton_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 4. MIDDLE TWO-COLUMN WORKSPACE -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="235"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: Vertical 9:16 Video Preview Card -->
+            <Border Grid.Column="0" Background="{DynamicResource CardBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="12" Padding="14,12">
+                <StackPanel>
+                    <Border Background="{DynamicResource InputBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="10" Width="136" Height="168"
+                            HorizontalAlignment="Center" Margin="0,2,0,10" ClipToBounds="True">
+                        <Grid>
+                            <Grid x:Name="ThumbPlaceholder">
+                                <Ellipse Width="42" Height="42" Fill="{DynamicResource ElevatedBrush}"
+                                         Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1.5"/>
+                                <Path Fill="{DynamicResource PrimaryBrush}" Width="14" Height="14"
+                                      Stretch="Uniform" Margin="3,0,0,0"
+                                      Data="M 0,0 L 10,6 L 0,12 Z"/>
+                            </Grid>
+
+                            <Image x:Name="ThumbnailImage" Stretch="UniformToFill" Visibility="Collapsed"/>
+
+                            <Border x:Name="ThumbDurationPill" Visibility="Collapsed"
+                                    Background="#CC090E1A" CornerRadius="4" Padding="6,2"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6">
+                                <TextBlock x:Name="ThumbDurationText" Text="0:30" FontSize="10.5"
+                                           FontWeight="SemiBold" Foreground="White"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <Grid Margin="0,0,0,6">
+                        <Border x:Name="VideoTypeBadge" Background="{DynamicResource ElevatedBrush}"
+                                CornerRadius="5" Padding="8,3" HorizontalAlignment="Left">
+                            <TextBlock x:Name="VideoTypeText" Text="NO VIDEO" FontSize="10"
+                                       FontWeight="Bold" Foreground="{DynamicResource FgSecondaryBrush}"/>
+                        </Border>
+                        <TextBlock x:Name="MetaViewsText" Text="" FontSize="11"
+                                   Foreground="{DynamicResource FgMutedBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <TextBlock x:Name="VideoTitleText" Text="Preview will appear here"
+                               FontSize="13" FontWeight="Bold" Foreground="{DynamicResource FgBrush}"
+                               TextWrapping="Wrap" MaxHeight="56" TextTrimming="CharacterEllipsis"
+                               Margin="0,0,0,4"/>
+
+                    <TextBlock x:Name="VideoChannelText" Text="Copy a link &amp; click anywhere to auto-fetch."
+                               FontSize="11.5" Foreground="{DynamicResource FgMutedBrush}"
+                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Right Column: Quality & Format Table -->
+            <Border Grid.Column="2" Background="{DynamicResource CardBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="12" Padding="14,12">
+                <DockPanel LastChildFill="True">
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock x:Name="SelectQualityLabel" Text="SELECT QUALITY &amp; FORMAT" FontSize="10.5" FontWeight="Bold"
+                                   Foreground="{DynamicResource FgMutedBrush}" HorizontalAlignment="Left"/>
+                        <TextBlock x:Name="FormatCountText" Text="↑ / ↓ or click" FontSize="11"
+                                   Foreground="{DynamicResource FgMutedBrush}" HorizontalAlignment="Right"/>
+                    </Grid>
+
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Border x:Name="Step1Pill" Background="{DynamicResource InputBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="6" Padding="9,3" Margin="0,0,6,0">
+                            <TextBlock x:Name="Step1Text" Text="1. Fetch" FontSize="10.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource FgMutedBrush}"/>
+                        </Border>
+                        <Border x:Name="Step2Pill" Background="{DynamicResource InputBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="6" Padding="9,3" Margin="0,0,6,0">
+                            <TextBlock x:Name="Step2Text" Text="2. Download" FontSize="10.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource FgMutedBrush}"/>
+                        </Border>
+                        <Border x:Name="Step3Pill" Background="{DynamicResource InputBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="6" Padding="9,3" Margin="0,0,6,0">
+                            <TextBlock x:Name="Step3Text" Text="3. Merge" FontSize="10.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource FgMutedBrush}"/>
+                        </Border>
+                        <Border x:Name="Step4Pill" Background="{DynamicResource InputBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="6" Padding="9,3">
+                            <TextBlock x:Name="Step4Text" Text="4. Saved" FontSize="10.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource FgMutedBrush}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <Border Background="{DynamicResource InputBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="8" Padding="4">
+                        <DockPanel LastChildFill="True">
+                            <Border DockPanel.Dock="Top" Background="{DynamicResource CardBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                                    CornerRadius="5,5,0,0" Padding="14,6" Margin="0,0,0,2">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26"/>
+                                        <ColumnDefinition Width="86"/>
+                                        <ColumnDefinition Width="74"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="84"/>
+                                        <ColumnDefinition Width="58"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="ColQualityText" Grid.Column="1" Text="QUALITY" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource FgMutedBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="ColTierText" Grid.Column="2" Text="TIER" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource FgMutedBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="ColResolutionText" Grid.Column="3" Text="RESOLUTION" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource FgMutedBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="ColSizeText" Grid.Column="4" Text="SIZE" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource FgMutedBrush}" TextAlignment="Right"
+                                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock x:Name="ColFormatText" Grid.Column="5" Text="FORMAT" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource FgMutedBrush}" TextAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <Grid>
+                                <StackPanel x:Name="EmptyStatePanel" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="EmptyTitleText" Text="No video loaded yet" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource FgSecondaryBrush}" HorizontalAlignment="Center"
+                                               Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="EmptySubtitleText"
+                                               Text="Copy a YouTube Shorts URL and click anywhere on this window."
+                                               FontSize="11.5" Foreground="{DynamicResource FgMutedBrush}"
+                                               HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                                BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="4,0">
+                                            <TextBlock Text="4K / 1080p MP4" FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource FgSecondaryBrush}"/>
+                                        </Border>
+                                        <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                                BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="4,0">
+                                            <TextBlock Text="60 FPS Support" FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource FgSecondaryBrush}"/>
+                                        </Border>
+                                        <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                                BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="4,0">
+                                            <TextBlock Text="MP3 / M4A Audio" FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource FgSecondaryBrush}"/>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <ListBox x:Name="ResolutionListBox" Visibility="Collapsed"
+                                         Background="Transparent" BorderThickness="0"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                         KeyDown="ResolutionListBox_KeyDown">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Margin" Value="0,3"/>
+                                            <Setter Property="Cursor" Value="Hand"/>
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <Border x:Name="RowCard"
+                                                                Background="{DynamicResource CardBrush}"
+                                                                BorderBrush="{DynamicResource BorderBrush}"
+                                                                BorderThickness="1" CornerRadius="8"
+                                                                ClipToBounds="True">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="4"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+
+                                                                <Border x:Name="AccentStripe" Grid.Column="0" Background="Transparent"/>
+
+                                                                <Grid Grid.Column="1" Margin="10,9">
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="26"/>
+                                                                        <ColumnDefinition Width="86"/>
+                                                                        <ColumnDefinition Width="74"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="84"/>
+                                                                        <ColumnDefinition Width="58"/>
+                                                                    </Grid.ColumnDefinitions>
+
+                                                                    <Grid Grid.Column="0" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                                        <Ellipse x:Name="RadioRing" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1.8"/>
+                                                                        <Ellipse x:Name="RadioDot" Width="8" Height="8" Fill="{DynamicResource PrimaryBrush}" Visibility="Collapsed"/>
+                                                                    </Grid>
+
+                                                                    <TextBlock Grid.Column="1" Text="{Binding ShortTitle}"
+                                                                               FontSize="13" FontWeight="Bold"
+                                                                               Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center"/>
+
+                                                                    <Border x:Name="TierBadge" Grid.Column="2" CornerRadius="5" Padding="7,2"
+                                                                            HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                                            Background="{DynamicResource ElevatedBrush}">
+                                                                        <TextBlock x:Name="TierBadgeText" Text="{Binding BadgeText}"
+                                                                                   FontSize="10" FontWeight="Bold"
+                                                                                   Foreground="{DynamicResource FgSecondaryBrush}"/>
+                                                                    </Border>
+
+                                                                    <TextBlock Grid.Column="3" Text="{Binding SpecText}"
+                                                                               FontSize="12" Foreground="{DynamicResource FgSecondaryBrush}"
+                                                                               VerticalAlignment="Center"/>
+
+                                                                    <TextBlock Grid.Column="4" Text="{Binding SizeText}"
+                                                                               FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource FgSecondaryBrush}"
+                                                                               TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                                                                    <Border Grid.Column="5" Background="{DynamicResource ElevatedBrush}"
+                                                                            CornerRadius="5" Padding="7,2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                        <TextBlock Text="{Binding ExtUpper}" FontFamily="Consolas"
+                                                                                   FontSize="10.5" FontWeight="Bold"
+                                                                                   Foreground="{DynamicResource FgSecondaryBrush}"/>
+                                                                    </Border>
+                                                                </Grid>
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding BadgeKind}" Value="primary">
+                                                                <Setter TargetName="TierBadge" Property="Background" Value="{DynamicResource PrimarySoftBrush}"/>
+                                                                <Setter TargetName="TierBadgeText" Property="Foreground" Value="{DynamicResource PrimaryBadgeTextBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding BadgeKind}" Value="accent">
+                                                                <Setter TargetName="TierBadge" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                                                <Setter TargetName="TierBadgeText" Property="Foreground" Value="{DynamicResource AccentBadgeTextBrush}"/>
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="RowCard" Property="Background" Value="{DynamicResource ElevatedBrush}"/>
+                                                                <Setter TargetName="RowCard" Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="RowCard" Property="Background" Value="{DynamicResource SelectedCardBrush}"/>
+                                                                <Setter TargetName="RowCard" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                                                <Setter TargetName="AccentStripe" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                                                <Setter TargetName="RadioRing" Property="Stroke" Value="{DynamicResource PrimaryBrush}"/>
+                                                                <Setter TargetName="RadioDot" Property="Visibility" Value="Visible"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
